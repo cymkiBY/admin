@@ -3,6 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- ДОБАВЛЕНО для GitHub Pages -->
+    <meta name="description" content="CymkiBY — Панель администратора">
+    <meta name="robots" content="noindex, nofollow">
+    <base href="./">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%91%9C%3C/text%3E%3C/svg%3E">
+    <!-- КОНЕЦ ДОБАВЛЕНИЙ -->
     <title>CymkiBY — Админ-панель</title>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -1446,8 +1452,16 @@
             databaseURL: "https://cymkiby-default-rtdb.firebaseio.com/"
         };
 
-        firebase.initializeApp(firebaseConfig);
-        const db = firebase.database();
+        // ДОБАВЛЕНО: безопасная инициализация Firebase
+        let db = null;
+        try {
+            firebase.initializeApp(firebaseConfig);
+            db = firebase.database();
+            console.log('✅ Firebase подключен');
+        } catch (error) {
+            console.error('❌ Ошибка Firebase:', error);
+            alert('Ошибка подключения к базе данных. Проверьте настройки Firebase.');
+        }
 
         // ===== AUTH =====
         // Simple admin credentials (change these!)
@@ -1502,6 +1516,11 @@
 
         // ===== INIT ADMIN =====
         function initAdmin() {
+            // ДОБАВЛЕНО: проверка Firebase
+            if (!db) {
+                showToast('База данных недоступна!', 'error');
+                return;
+            }
             loadOrders();
             loadCompletedOrders();
             loadProducts();
@@ -1510,6 +1529,9 @@
 
         // ===== REALTIME LISTENERS =====
         function setupRealtimeListeners() {
+            // ДОБАВЛЕНО: проверка Firebase
+            if (!db) return;
+
             // Listen for new orders
             db.ref('orders').on('value', (snapshot) => {
                 allOrders = snapshot.val() || {};
@@ -1902,6 +1924,12 @@
 
         // ===== SAVE ORDER CHANGES =====
         function saveOrderChanges(isCompleted = false) {
+            // ДОБАВЛЕНО: проверка Firebase
+            if (!db) {
+                showToast('База данных недоступна!', 'error');
+                return;
+            }
+
             if (!currentEditingOrderKey) return;
 
             const ref = isCompleted ? 'completed_orders' : 'orders';
@@ -1938,6 +1966,12 @@
 
         // ===== COMPLETE ORDER =====
         function completeOrder(key) {
+            // ДОБАВЛЕНО: проверка Firebase
+            if (!db) {
+                showToast('База данных недоступна!', 'error');
+                return;
+            }
+
             showConfirm(
                 'Завершить заказ',
                 'Вы уверены, что хотите завершить этот заказ? Он будет перемещён в раздел "Выполненные заказы".',
@@ -1970,6 +2004,12 @@
 
         // ===== DELETE ORDER =====
         function deleteOrder(key, isCompleted = false) {
+            // ДОБАВЛЕНО: проверка Firebase
+            if (!db) {
+                showToast('База данных недоступна!', 'error');
+                return;
+            }
+
             showConfirm(
                 'Удалить заказ',
                 'Вы уверены, что хотите удалить этот заказ? Это действие нельзя отменить!',
@@ -2034,6 +2074,12 @@
 
         // ===== ADD PRODUCT =====
         function addProduct(event) {
+            // ДОБАВЛЕНО: проверка Firebase
+            if (!db) {
+                showToast('База данных недоступна!', 'error');
+                return;
+            }
+
             event.preventDefault();
 
             const name = document.getElementById('prodName').value.trim();
@@ -2087,6 +2133,12 @@
         }
 
         function saveProductEdit() {
+            // ДОБАВЛЕНО: проверка Firebase
+            if (!db) {
+                showToast('База данных недоступна!', 'error');
+                return;
+            }
+
             const key = document.getElementById('editProductId').value;
             if (!key) return;
 
@@ -2118,6 +2170,12 @@
 
         // ===== REMOVE PRODUCT =====
         function removeProduct(key) {
+            // ДОБАВЛЕНО: проверка Firebase
+            if (!db) {
+                showToast('База данных недоступна!', 'error');
+                return;
+            }
+
             const product = allProducts[key];
             showConfirm(
                 'Удалить товар',
@@ -2208,6 +2266,19 @@
                 currentEditingOrderKey = null;
             }
         });
+
+        // ===== ДОБАВЛЕНО: функции loadOrders и loadCompletedOrders (были пропущены в оригинале) =====
+        function loadOrders() {
+            // Загрузка происходит через setupRealtimeListeners
+        }
+
+        function loadCompletedOrders() {
+            // Загрузка происходит через setupRealtimeListeners
+        }
+
+        function loadProducts() {
+            // Загрузка происходит через setupRealtimeListeners
+        }
     </script>
 </body>
 </html>
